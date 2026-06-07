@@ -1,0 +1,535 @@
+﻿<!--
+    DashboardView.xaml
+    Dashboard UserControl for SQLitePilot
+    Target Framework: .NET Framework 4.7.2 / C# 7.3
+-->
+<UserControl x:Class="DatabaseManager.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1100"
+             Background="#252526">
+
+    <UserControl.Resources>
+
+        <!-- ═══════════════════════════════════════════
+             COLORS
+        ═══════════════════════════════════════════ -->
+        <SolidColorBrush x:Key="BgMain"        Color="#252526"/>
+        <SolidColorBrush x:Key="BgCard"        Color="#2D2D30"/>
+        <SolidColorBrush x:Key="BgCardHover"   Color="#3E3E42"/>
+        <SolidColorBrush x:Key="Accent"        Color="#007ACC"/>
+        <SolidColorBrush x:Key="AccentHover"   Color="#1A8FDE"/>
+        <SolidColorBrush x:Key="TextPrimary"   Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#AAAAAA"/>
+        <SolidColorBrush x:Key="BorderColor"   Color="#3F3F46"/>
+        <SolidColorBrush x:Key="GreenStatus"   Color="#4EC94E"/>
+        <SolidColorBrush x:Key="RedStatus"     Color="#F14C4C"/>
+        <SolidColorBrush x:Key="YellowStatus"  Color="#CCA700"/>
+
+        <!-- ═══════════════════════════════════════════
+             CARD STYLE  — rounded dark panel
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background"    Value="{StaticResource BgCard}"/>
+            <Setter Property="CornerRadius"  Value="10"/>
+            <Setter Property="Padding"       Value="20"/>
+            <Setter Property="BorderBrush"   Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             CARD HEADER TEXT
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="CardHeader" TargetType="TextBlock">
+            <Setter Property="Foreground"  Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontSize"    Value="14"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+            <Setter Property="FontFamily"  Value="Segoe UI"/>
+            <Setter Property="Margin"      Value="0,0,0,14"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             BODY TEXT
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="BodyText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="FontSize"   Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             QUICK ACTION BUTTON
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background"           Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground"           Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderThickness"      Value="0"/>
+            <Setter Property="Height"               Value="72"/>
+            <Setter Property="FontSize"             Value="12"/>
+            <Setter Property="FontFamily"           Value="Segoe UI"/>
+            <Setter Property="FontWeight"           Value="SemiBold"/>
+            <Setter Property="Cursor"               Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="12,8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource AccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="#005A9E"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             LISTVIEW DARK STYLE
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="DarkListView" TargetType="ListView">
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Foreground"       Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontFamily"       Value="Segoe UI"/>
+            <Setter Property="FontSize"         Value="12"/>
+        </Style>
+
+        <Style x:Key="DarkListViewItem" TargetType="ListViewItem">
+            <Setter Property="Background"  Value="Transparent"/>
+            <Setter Property="Foreground"  Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"     Value="4,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="ItemBd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="6,5">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBd" Property="Background"
+                                        Value="#3E3E42"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBd" Property="Background"
+                                        Value="#007ACC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             STAT TILE STYLE
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="StatTile" TargetType="Border">
+            <Setter Property="Background"     Value="#1E1E1E"/>
+            <Setter Property="CornerRadius"   Value="8"/>
+            <Setter Property="Padding"        Value="14,12"/>
+            <Setter Property="BorderBrush"    Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════
+             SHORTCUT ROW STYLE
+        ═══════════════════════════════════════════ -->
+        <Style x:Key="ShortcutKey" TargetType="Border">
+            <Setter Property="Background"    Value="#1E1E1E"/>
+            <Setter Property="CornerRadius"  Value="4"/>
+            <Setter Property="Padding"       Value="8,3"/>
+            <Setter Property="BorderBrush"   Value="#555555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <!-- ═══════════════════════════════════════════
+         ROOT SCROLL CONTAINER
+    ═══════════════════════════════════════════ -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Background="#252526">
+        <StackPanel Margin="28,24,28,32">
+
+            <!-- ══════════════════════════════════════
+                 1. WELCOME HEADER
+            ══════════════════════════════════════ -->
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Welcome to SQLitePilot"
+                           Foreground="{StaticResource TextPrimary}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           FontFamily="Segoe UI"/>
+                <TextBlock Text="AI-Powered SQLite Database Management"
+                           Foreground="{StaticResource TextSecondary}"
+                           FontSize="13"
+                           FontFamily="Segoe UI"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- ══════════════════════════════════════
+                 ROW 1:  Quick Actions  |  Statistics
+            ══════════════════════════════════════ -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ── 2. QUICK ACTIONS ── -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x26A1;  Quick Actions"
+                                   Style="{StaticResource CardHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Button Grid.Row="0" Grid.Column="0"
+                                    x:Name="BtnOpenDatabase"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="OpenDatabase_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="&#x1F4C2;" FontSize="22"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Open Database"
+                                               FontSize="11" Margin="0,4,0,0"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Row="0" Grid.Column="2"
+                                    x:Name="BtnCreateDatabase"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="CreateDatabase_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="&#x2795;" FontSize="22"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Create Database"
+                                               FontSize="11" Margin="0,4,0,0"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Row="2" Grid.Column="0"
+                                    x:Name="BtnImportDatabase"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="ImportDatabase_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="&#x1F4E5;" FontSize="22"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Import Database"
+                                               FontSize="11" Margin="0,4,0,0"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Row="2" Grid.Column="2"
+                                    x:Name="BtnRestoreBackup"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="RestoreBackup_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="&#x1F504;" FontSize="22"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Restore Backup"
+                                               FontSize="11" Margin="0,4,0,0"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── 4. DATABASE STATISTICS ── -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x1F4CA;  Database Statistics"
+                                   Style="{StaticResource CardHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Tile: Total Databases -->
+                            <Border Grid.Row="0" Grid.Column="0"
+                                    Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtTotalDatabases"
+                                               Text="0"
+                                               Foreground="{StaticResource Accent}"
+                                               FontSize="28" FontWeight="Bold"
+                                               FontFamily="Segoe UI"/>
+                                    <TextBlock Text="Databases Opened"
+                                               Style="{StaticResource BodyText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Tile: Total Tables -->
+                            <Border Grid.Row="0" Grid.Column="2"
+                                    Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtTotalTables"
+                                               Text="0"
+                                               Foreground="{StaticResource Accent}"
+                                               FontSize="28" FontWeight="Bold"
+                                               FontFamily="Segoe UI"/>
+                                    <TextBlock Text="Total Tables"
+                                               Style="{StaticResource BodyText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Tile: Total Records -->
+                            <Border Grid.Row="2" Grid.Column="0"
+                                    Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtTotalRecords"
+                                               Text="0"
+                                               Foreground="{StaticResource Accent}"
+                                               FontSize="28" FontWeight="Bold"
+                                               FontFamily="Segoe UI"/>
+                                    <TextBlock Text="Total Records"
+                                               Style="{StaticResource BodyText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Tile: Last Active -->
+                            <Border Grid.Row="2" Grid.Column="2"
+                                    Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtLastActive"
+                                               Text="—"
+                                               Foreground="{StaticResource Accent}"
+                                               FontSize="14" FontWeight="Bold"
+                                               FontFamily="Segoe UI"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="Last Active DB"
+                                               Style="{StaticResource BodyText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ══════════════════════════════════════
+                 ROW 2:  Recent Databases  |  Recent Activity
+            ══════════════════════════════════════ -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ── 3. RECENT DATABASES ── -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x1F5C4;  Recent Databases"
+                                   Style="{StaticResource CardHeader}"/>
+
+                        <!-- Column headers -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="90"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Name"
+                                       Foreground="#777777" FontSize="11"
+                                       FontFamily="Segoe UI" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Text="Path"
+                                       Foreground="#777777" FontSize="11"
+                                       FontFamily="Segoe UI" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="2" Text="Last Opened"
+                                       Foreground="#777777" FontSize="11"
+                                       FontFamily="Segoe UI" FontWeight="SemiBold"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Rectangle Fill="{StaticResource BorderColor}"
+                                   Height="1" Margin="0,0,0,6"/>
+
+                        <ListView x:Name="ListRecentDatabases"
+                                  Style="{StaticResource DarkListView}"
+                                  ItemContainerStyle="{StaticResource DarkListViewItem}"
+                                  MaxHeight="180">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="90"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   Foreground="{StaticResource TextPrimary}"
+                                                   FontSize="12" FontFamily="Segoe UI"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding FilePath}"
+                                                   Foreground="{StaticResource TextSecondary}"
+                                                   FontSize="11" FontFamily="Segoe UI"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="4,0"/>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding LastOpened}"
+                                                   Foreground="{StaticResource TextSecondary}"
+                                                   FontSize="11" FontFamily="Segoe UI"
+                                                   HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── 5. RECENT ACTIVITY ── -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x1F553;  Recent Activity"
+                                   Style="{StaticResource CardHeader}"/>
+                        <ListView x:Name="ListRecentActivity"
+                                  Style="{StaticResource DarkListView}"
+                                  ItemContainerStyle="{StaticResource DarkListViewItem}"
+                                  MaxHeight="210">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="26"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="70"/>
+                                        </Grid.ColumnDefinitions>
+                                        <!-- Timeline dot -->
+                                        <Ellipse Grid.Column="0"
+                                                 Width="8" Height="8"
+                                                 Fill="{StaticResource Accent}"
+                                                 VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Action}"
+                                                       Foreground="{StaticResource TextPrimary}"
+                                                       FontSize="12" FontFamily="Segoe UI"/>
+                                            <TextBlock Text="{Binding Detail}"
+                                                       Foreground="{StaticResource TextSecondary}"
+                                                       FontSize="11" FontFamily="Segoe UI"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Time}"
+                                                   Foreground="{StaticResource TextSecondary}"
+                                                   FontSize="11" FontFamily="Segoe UI"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ══════════════════════════════════════
+                 ROW 3:  Tips & Shortcuts  |  System Status  |  Storage
+            ══════════════════════════════════════ -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ── 6. TIPS & SHORTCUTS ── -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x2328;  Tips &amp; Shortcuts"
+                                   Style="{StaticResource CardHeader}"/>
+
+                        <!-- Shortcut rows -->
+                        <StackPanel x:Name="PanelShortcuts"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── 7. SYSTEM STATUS ── -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x1F4BB;  System Status"
+                                   Style="{StaticResource CardHeader}"/>
+                        <StackPanel x:Name="PanelSystemStatus"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── 8. STORAGE INFORMATION ── -->
+                <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="&#x1F4BE;  Storage Information"
+                                   Style="{StaticResource CardHeader}"/>
+                        <StackPanel x:Name="PanelStorage"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ══════════════════════════════════════
+                 9. FOOTER
+            ══════════════════════════════════════ -->
+            <Border BorderBrush="{StaticResource BorderColor}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,12,0,0">
+                <Grid>
+                    <TextBlock Text="SQLitePilot  ·  Version 1.0.0"
+                               Foreground="{StaticResource TextSecondary}"
+                               FontSize="11"
+                               FontFamily="Segoe UI"
+                               HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="TxtFooterTime"
+                               Foreground="{StaticResource TextSecondary}"
+                               FontSize="11"
+                               FontFamily="Segoe UI"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

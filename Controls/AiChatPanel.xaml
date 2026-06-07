@@ -1,0 +1,332 @@
+﻿<UserControl x:Class="DatabaseManager.Controls.AiChatPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="320"
+             Background="#1E1E1E"
+             MinWidth="260"
+             MaxWidth="560">
+
+    <UserControl.Resources>
+
+        <SolidColorBrush x:Key="BgMain"      Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="BgPanel"     Color="#252526"/>
+        <SolidColorBrush x:Key="BgInput"     Color="#2D2D30"/>
+        <SolidColorBrush x:Key="Accent"      Color="#007ACC"/>
+        <SolidColorBrush x:Key="AccentHov"   Color="#1A8FDE"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#3F3F46"/>
+        <SolidColorBrush x:Key="TextPri"     Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextSec"     Color="#AAAAAA"/>
+
+        <!-- User bubble — width adapts via binding in code-behind -->
+        <Style x:Key="UserBubble" TargetType="Border">
+            <Setter Property="Background"          Value="#007ACC"/>
+            <Setter Property="CornerRadius"        Value="12,12,2,12"/>
+            <Setter Property="Padding"             Value="12,8"/>
+            <Setter Property="Margin"              Value="40,4,8,4"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+
+        <!-- AI bubble -->
+        <Style x:Key="AiBubble" TargetType="Border">
+            <Setter Property="Background"          Value="#2D2D30"/>
+            <Setter Property="CornerRadius"        Value="12,12,12,2"/>
+            <Setter Property="Padding"             Value="12,8"/>
+            <Setter Property="Margin"              Value="8,4,40,4"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
+        <!-- Send button -->
+        <Style x:Key="SendBtn" TargetType="Button">
+            <Setter Property="Background"      Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width"           Value="38"/>
+            <Setter Property="Height"          Value="38"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="4">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource AccentHov}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="#005A9E"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="#3F3F46"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Quick-prompt chip -->
+        <Style x:Key="ChipBtn" TargetType="Button">
+            <Setter Property="Background"      Value="#2D2D30"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextSec}"/>
+            <Setter Property="BorderBrush"     Value="#3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize"        Value="11"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="Padding"         Value="10,5"/>
+            <Setter Property="Margin"          Value="0,0,6,6"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E3E42"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim scrollbar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width"      Value="4"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <!-- Header         -->
+            <RowDefinition Height="Auto"/>
+            <!-- Chips          -->
+            <RowDefinition Height="*"/>
+            <!-- Messages       -->
+            <RowDefinition Height="Auto"/>
+            <!-- Width hint bar -->
+            <RowDefinition Height="Auto"/>
+            <!-- Input          -->
+        </Grid.RowDefinitions>
+
+        <!-- ══ HEADER ══ -->
+        <Border Grid.Row="0"
+                Background="#252526"
+                BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="1,0,0,1">
+            <Grid Margin="14,0,10,0">
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot"
+                             Width="8" Height="8" Fill="#4EC94E"
+                             VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="AI Assistant"
+                               Foreground="White" FontSize="13"
+                               FontWeight="SemiBold" FontFamily="Segoe UI"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="  ·  Gemini"
+                               Foreground="#555555" FontSize="11"
+                               FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Width readout + clear -->
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtWidthHint"
+                               Foreground="#444444"
+                               FontFamily="Segoe UI" FontSize="10"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+                    <Button x:Name="BtnClearChat"
+                            ToolTip="Clear conversation"
+                            Click="BtnClearChat_Click"
+                            Width="28" Height="28">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                    <TextBlock Text="🗑" FontSize="13"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background"
+                                                Value="#3E3E42"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══ QUICK PROMPT CHIPS ══ -->
+        <Border Grid.Row="1"
+                Background="#1E1E1E"
+                BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="1,0,0,1"
+                Padding="10,8,10,4">
+            <WrapPanel>
+                <Button Style="{StaticResource ChipBtn}"
+                        Content="Explain schema"
+                        Tag="Explain the current database schema in simple terms."
+                        Click="QuickPrompt_Click"/>
+                <Button Style="{StaticResource ChipBtn}"
+                        Content="Optimize query"
+                        Tag="How can I optimize this SQL query for better performance?"
+                        Click="QuickPrompt_Click"/>
+                <Button Style="{StaticResource ChipBtn}"
+                        Content="Write SELECT"
+                        Tag="Write a SELECT query example with WHERE, ORDER BY and LIMIT."
+                        Click="QuickPrompt_Click"/>
+                <Button Style="{StaticResource ChipBtn}"
+                        Content="SQL tips"
+                        Tag="Give me 5 practical SQLite tips for better database design."
+                        Click="QuickPrompt_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- ══ MESSAGES ══ -->
+        <Border Grid.Row="2"
+                BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="1,0,0,0">
+            <ScrollViewer x:Name="MessagesScroll"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Background="#1E1E1E"
+                          Padding="0,6,0,6">
+                <StackPanel x:Name="MessagesPanel" Margin="0,4,0,4"/>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ══ RESIZE HINT BAR (shows current width while dragging) ══ -->
+        <Border Grid.Row="3"
+                x:Name="ResizeHintBar"
+                Background="#1A1A1C"
+                BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="1,1,0,0"
+                Height="20"
+                Visibility="Collapsed">
+            <TextBlock x:Name="TxtResizeHint"
+                       Foreground="#555555"
+                       FontFamily="Segoe UI" FontSize="10"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- ══ INPUT AREA ══ -->
+        <Border Grid.Row="4"
+                Background="#252526"
+                BorderBrush="{StaticResource BorderColor}"
+                BorderThickness="1,1,0,0"
+                Padding="10,10,10,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Typing indicator -->
+                <TextBlock x:Name="TxtTyping"
+                           Grid.Row="0"
+                           Text="Gemini is thinking..."
+                           Foreground="#007ACC" FontSize="11"
+                           FontFamily="Segoe UI" FontStyle="Italic"
+                           Margin="4,0,0,6"
+                           Visibility="Collapsed"/>
+
+                <!-- Input row -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="#2D2D30"
+                            BorderBrush="#3F3F46"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                        <TextBox x:Name="TxtInput"
+                                 Background="Transparent"
+                                 Foreground="White"
+                                 CaretBrush="White"
+                                 BorderThickness="0"
+                                 FontFamily="Segoe UI" FontSize="12"
+                                 AcceptsReturn="False"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Disabled"
+                                 Padding="10,9"
+                                 MaxHeight="100"
+                                 KeyDown="TxtInput_KeyDown">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <Grid>
+                                                    <TextBlock x:Name="Placeholder"
+                                                               Text="Ask anything about your database..."
+                                                               Foreground="#555555"
+                                                               FontFamily="Segoe UI" FontSize="12"
+                                                               Padding="10,9"
+                                                               IsHitTestVisible="False"
+                                                               Visibility="Visible"/>
+                                                    <ScrollViewer x:Name="PART_ContentHost" Margin="0"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="Text" Value="">
+                                                        <Setter TargetName="Placeholder"
+                                                                Property="Visibility" Value="Visible"/>
+                                                    </Trigger>
+                                                    <Trigger Property="Text" Value="{x:Null}">
+                                                        <Setter TargetName="Placeholder"
+                                                                Property="Visibility" Value="Visible"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </Border>
+
+                    <Button Grid.Column="2"
+                            x:Name="BtnSend"
+                            Style="{StaticResource SendBtn}"
+                            Click="BtnSend_Click"
+                            ToolTip="Send (Enter)">
+                        <TextBlock Text="➤" FontSize="14" Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

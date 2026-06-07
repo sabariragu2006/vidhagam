@@ -1,0 +1,6 @@
+apikey.txt
+bin/
+obj/
+.vs/
+*.user
+*.suo

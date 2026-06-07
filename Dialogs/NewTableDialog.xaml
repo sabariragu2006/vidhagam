@@ -1,0 +1,476 @@
+﻿<Window x:Class="DatabaseManager.Dialogs.NewTableDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="Create New Table"
+        Height="520" Width="640"
+        Background="#1E1E1E"
+        Foreground="White"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        BorderBrush="#3F3F46"
+        BorderThickness="1">
+
+    <Window.Resources>
+
+        <!-- ── Colors ── -->
+        <SolidColorBrush x:Key="BgMain"    Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="BgPanel"   Color="#252526"/>
+        <SolidColorBrush x:Key="BgInput"   Color="#2D2D30"/>
+        <SolidColorBrush x:Key="Accent"    Color="#007ACC"/>
+        <SolidColorBrush x:Key="AccentHov" Color="#1A8FDE"/>
+        <SolidColorBrush x:Key="Border"    Color="#3F3F46"/>
+        <SolidColorBrush x:Key="TextPri"   Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextSec"   Color="#AAAAAA"/>
+
+        <!-- ── Label style ── -->
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground"  Value="{StaticResource TextSec}"/>
+            <Setter Property="FontSize"    Value="12"/>
+            <Setter Property="FontFamily"  Value="Segoe UI"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- ── TextBox style ── -->
+        <Style x:Key="DarkInput" TargetType="TextBox">
+            <Setter Property="Background"   Value="{StaticResource BgInput}"/>
+            <Setter Property="Foreground"   Value="{StaticResource TextPri}"/>
+            <Setter Property="CaretBrush"   Value="White"/>
+            <Setter Property="BorderBrush"  Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"      Value="10,7"/>
+            <Setter Property="FontFamily"   Value="Segoe UI"/>
+            <Setter Property="FontSize"     Value="12"/>
+            <Setter Property="Height"       Value="34"/>
+        </Style>
+
+        <!-- ── Ghost button (Cancel) ── -->
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextSec}"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Height"          Value="34"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2D2D30"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Accent button (Create) ── -->
+        <Style x:Key="AccentBtn" TargetType="Button">
+            <Setter Property="Background"      Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Height"          Value="34"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource AccentHov}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#005A9E"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Small toolbar button ── -->
+        <Style x:Key="SmallBtn" TargetType="Button">
+            <Setter Property="Background"      Value="#2D2D30"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextPri}"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Height"          Value="30"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E3E42"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#007ACC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── DataGrid column header ── -->
+        <Style x:Key="ColHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background"      Value="#252526"/>
+            <Setter Property="Foreground"      Value="#AAAAAA"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="FontSize"        Value="11"/>
+            <Setter Property="Padding"         Value="12,0"/>
+            <Setter Property="Height"          Value="32"/>
+            <Setter Property="BorderBrush"     Value="#3F3F46"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ═══════════════════════════════════════════
+         OUTER BORDER — gives the window a card feel
+    ═══════════════════════════════════════════ -->
+    <Border Background="#1E1E1E"
+            BorderBrush="#3F3F46"
+            BorderThickness="0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <!-- Title bar -->
+                <RowDefinition Height="48"/>
+                <!-- Body -->
+                <RowDefinition Height="*"/>
+                <!-- Footer -->
+                <RowDefinition Height="60"/>
+            </Grid.RowDefinitions>
+
+            <!-- ══════════════════════════════════════
+                 TITLE BAR
+            ══════════════════════════════════════ -->
+            <Border Grid.Row="0"
+                    Background="#252526"
+                    BorderBrush="#3F3F46"
+                    BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="20,0">
+                    <Border Width="22" Height="22"
+                            Background="#007ACC"
+                            CornerRadius="4"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="+" FontSize="16" FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Create New Table"
+                               Foreground="White"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               FontFamily="Segoe UI"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════════════════════════════════
+                 BODY
+            ══════════════════════════════════════ -->
+            <Grid Grid.Row="1" Margin="20,18,20,0">
+                <Grid.RowDefinitions>
+                    <!-- Table name row -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Divider -->
+                    <RowDefinition Height="18"/>
+                    <!-- Column section label + toolbar -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Spacing -->
+                    <RowDefinition Height="10"/>
+                    <!-- DataGrid -->
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Table name input -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="Table Name"
+                               Style="{StaticResource Label}"/>
+                    <TextBox Grid.Column="1"
+                             x:Name="TxtTableName"
+                             Style="{StaticResource DarkInput}"
+                             ToolTip="Enter a unique table name"/>
+                </Grid>
+
+                <!-- Columns section header + toolbar -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="Columns"
+                                   Foreground="#BBBBBB"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   FontFamily="Segoe UI"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtColumnCount"
+                                   Text="  ·  0 defined"
+                                   Foreground="#555555"
+                                   FontSize="11"
+                                   FontFamily="Segoe UI"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource SmallBtn}"
+                                Padding="12,0"
+                                Click="BtnAddColumn_Click"
+                                ToolTip="Add Column">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="+" FontSize="14"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,4,0"/>
+                                <TextBlock Text="Add Column"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SmallBtn}"
+                                Padding="12,0"
+                                Margin="8,0,0,0"
+                                Click="BtnRemoveColumn_Click"
+                                ToolTip="Remove Selected Column">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✕" FontSize="11"
+                                           Foreground="#F14C4C"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,4,0"/>
+                                <TextBlock Text="Remove"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Columns DataGrid -->
+                <Border Grid.Row="4"
+                        BorderBrush="#3F3F46"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                    <DataGrid x:Name="DgColumns"
+                              Background="#1E1E1E"
+                              Foreground="White"
+                              BorderThickness="0"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#2D2D30"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              RowBackground="#1E1E1E"
+                              AlternatingRowBackground="#222224"
+                              RowHeight="32"
+                              ColumnHeaderHeight="32"
+                              FontFamily="Segoe UI"
+                              FontSize="12"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background"      Value="#252526"/>
+                                <Setter Property="Foreground"      Value="#AAAAAA"/>
+                                <Setter Property="FontFamily"      Value="Segoe UI"/>
+                                <Setter Property="FontWeight"      Value="SemiBold"/>
+                                <Setter Property="FontSize"        Value="11"/>
+                                <Setter Property="Padding"         Value="12,0"/>
+                                <Setter Property="Height"          Value="32"/>
+                                <Setter Property="BorderBrush"     Value="#3F3F46"/>
+                                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.RowHeaderStyle>
+                            <Style TargetType="DataGridRowHeader">
+                                <Setter Property="Background" Value="#1E1E1E"/>
+                                <Setter Property="Width"      Value="0"/>
+                            </Style>
+                        </DataGrid.RowHeaderStyle>
+
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Padding"         Value="0"/>
+                                <Setter Property="Foreground"      Value="White"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#264F78"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+
+                        <DataGrid.Columns>
+
+                            <!-- Column Name -->
+                            <DataGridTextColumn Header="Column Name"
+                                                Binding="{Binding Name}"
+                                                Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Padding"           Value="12,0"/>
+                                        <Setter Property="Foreground"        Value="White"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                                <DataGridTextColumn.EditingElementStyle>
+                                    <Style TargetType="TextBox">
+                                        <Setter Property="Background"   Value="#3E3E42"/>
+                                        <Setter Property="Foreground"   Value="White"/>
+                                        <Setter Property="CaretBrush"   Value="White"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Padding"      Value="10,0"/>
+                                    </Style>
+                                </DataGridTextColumn.EditingElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- Data Type -->
+                            <DataGridComboBoxColumn Header="Type"
+                                                    SelectedItemBinding="{Binding Type}"
+                                                    Width="110">
+                                <DataGridComboBoxColumn.ItemsSource>
+                                    <x:Array Type="sys:String">
+                                        <sys:String>INTEGER</sys:String>
+                                        <sys:String>TEXT</sys:String>
+                                        <sys:String>REAL</sys:String>
+                                        <sys:String>BLOB</sys:String>
+                                        <sys:String>NUMERIC</sys:String>
+                                    </x:Array>
+                                </DataGridComboBoxColumn.ItemsSource>
+                                <DataGridComboBoxColumn.ElementStyle>
+                                    <Style TargetType="ComboBox">
+                                        <Setter Property="Background"  Value="Transparent"/>
+                                        <Setter Property="Foreground"  Value="White"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Padding"     Value="10,0"/>
+                                    </Style>
+                                </DataGridComboBoxColumn.ElementStyle>
+                            </DataGridComboBoxColumn>
+
+                            <!-- Primary Key -->
+                            <DataGridCheckBoxColumn Header="PK"
+                                                    Binding="{Binding IsPk}"
+                                                    Width="50"/>
+
+                            <!-- Not Null -->
+                            <DataGridCheckBoxColumn Header="Not Null"
+                                                    Binding="{Binding IsNotNull}"
+                                                    Width="70"/>
+
+                            <!-- Default Value -->
+                            <DataGridTextColumn Header="Default"
+                                                Binding="{Binding DefaultValue}"
+                                                Width="90">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Padding"           Value="10,0"/>
+                                        <Setter Property="Foreground"        Value="#AAAAAA"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                                <DataGridTextColumn.EditingElementStyle>
+                                    <Style TargetType="TextBox">
+                                        <Setter Property="Background"      Value="#3E3E42"/>
+                                        <Setter Property="Foreground"      Value="White"/>
+                                        <Setter Property="CaretBrush"      Value="White"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Padding"         Value="10,0"/>
+                                    </Style>
+                                </DataGridTextColumn.EditingElementStyle>
+                            </DataGridTextColumn>
+
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <!-- ══════════════════════════════════════
+                 FOOTER
+            ══════════════════════════════════════ -->
+            <Border Grid.Row="2"
+                    Background="#252526"
+                    BorderBrush="#3F3F46"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="20,0">
+                    <!-- Left: hint text -->
+                    <TextBlock Text="At least one column is required."
+                               Foreground="#555555"
+                               FontSize="11"
+                               FontFamily="Segoe UI"
+                               VerticalAlignment="Center"/>
+
+                    <!-- Right: action buttons -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <Button Style="{StaticResource GhostButton}"
+                                Width="90"
+                                Padding="0"
+                                Content="Cancel"
+                                Click="BtnCancel_Click"/>
+                        <Button Style="{StaticResource AccentBtn}"
+                                Width="120"
+                                Padding="0"
+                                Margin="10,0,0,0"
+                                Content="Create Table"
+                                Click="BtnCreate_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Border>
+</Window>
